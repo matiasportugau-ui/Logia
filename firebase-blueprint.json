@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account preferences and active tenant binding.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "activeTenantId": { "type": "string", "maxLength": 128 },
+        "demoSeeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Isolated metalurgica tenant with versioned plant, machinery, tooling, calibration, material, and tariff configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "plantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["UYU", "USD"] },
+        "locale": { "type": "string", "maxLength": 16 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "isDemo": { "type": "boolean" },
+        "configVersion": { "type": "integer" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "machines": { "type": "array" },
+        "tools": { "type": "array" },
+        "materials": { "type": "array" },
+        "calibrations": { "type": "array" },
+        "tariff": { "type": "object" },
+        "nestingPolicy": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "plantName",
+        "currency",
+        "isDemo",
+        "configVersion",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TenantMember": {
+      "title": "TenantMember",
+      "description": "RBAC membership linking a verified user to a tenant and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": {
+          "type": "string",
+          "enum": ["client", "sales", "technician", "planner", "cutter", "bender", "qa_dispatch", "tenant_admin"]
+        },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "StockLot": {
+      "title": "StockLot",
+      "description": "Finite sheet-metal coil, flat sheet, or recoverable remnant lot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "skuId": { "type": "string", "maxLength": 64 },
+        "lotType": { "type": "string", "enum": ["coil", "sheet", "remnant"] },
+        "widthMm": { "type": "number" },
+        "initialLengthMm": { "type": "number" },
+        "availableLengthMm": { "type": "number" },
+        "reservedLengthMm": { "type": "number" },
+        "location": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["AVAILABLE", "LOW", "DEPLETED", "QUARANTINE"] },
+        "unitCostPerM2": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "code",
+        "skuId",
+        "lotType",
+        "widthMm",
+        "initialLengthMm",
+        "availableLengthMm",
+        "reservedLengthMm",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Append-only inventory movement ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lotId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["receipt", "hold", "unhold", "issue", "scrap", "return", "adjustment"] },
+        "deltaLengthMm": { "type": "number" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "lotId", "type", "deltaLengthMm", "actorUid", "reason", "createdAt"]
+    },
+    "ProfileRecord": {
+      "title": "ProfileRecord",
+      "description": "Editable sheet-metal profile draft or frozen revision with canonical geometry hash.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "templateId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["DRAFT", "NEEDS_INPUT", "READY_FOR_QUOTE", "FROZEN"] },
+        "revision": { "type": "integer" },
+        "canonicalHash": { "type": "string", "maxLength": 128 },
+        "spec": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "ownerUid", "name", "status", "revision", "canonicalHash", "spec", "createdAt", "updatedAt"]
+    },
+    "QuoteRecord": {
+      "title": "QuoteRecord",
+      "description": "Versioned immutable commercial quote snapshot with geometry, nesting, and decimal pricing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quoteNumber": { "type": "string", "maxLength": 48 },
+        "revision": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "REVIEW_REQUIRED", "ISSUED", "ACCEPTED", "REJECTED", "EXPIRED", "SUPERSEDED"]
+        },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "maxLength": 140 },
+        "customer": { "type": "object" },
+        "currency": { "type": "string", "enum": ["UYU", "USD"] },
+        "billingAreaPolicy": { "type": "string", "enum": ["net", "gross_panel", "net_with_waste"] },
+        "isFirmPrice": { "type": "boolean" },
+        "validUntil": { "type": "string", "maxLength": 40 },
+        "lines": { "type": "array" },
+        "totals": { "type": "object" },
+        "configVersion": { "type": "integer" },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "acceptedOrderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "quoteNumber",
+        "revision",
+        "status",
+        "ownerUid",
+        "projectName",
+        "customer",
+        "currency",
+        "billingAreaPolicy",
+        "isFirmPrice",
+        "validUntil",
+        "lines",
+        "totals",
+        "configVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalesOrder": {
+      "title": "SalesOrder",
+      "description": "Production order lifecycle from technical release through cutting, bending, QA, and delivery.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 48 },
+        "quoteId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quoteNumber": { "type": "string", "maxLength": 48 },
+        "revision": { "type": "integer" },
+        "canonicalHash": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "maxLength": 140 },
+        "customer": { "type": "object" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING_STOCK",
+            "PENDING_TECHNICAL",
+            "RELEASED",
+            "PLANNED",
+            "IN_PRODUCTION",
+            "PARTIAL_READY",
+            "READY",
+            "PARTIAL_DELIVERED",
+            "DELIVERED",
+            "HOLD",
+            "CANCELLED"
+          ]
+        },
+        "superseded": { "type": "boolean" },
+        "lines": { "type": "array" },
+        "reservedLotId": { "type": "string", "maxLength": 128 },
+        "reservedLengthMm": { "type": "number" },
+        "technicalRelease": { "type": "object" },
+        "cutOp": { "type": "object" },
+        "bendOp": { "type": "object" },
+        "qaRecord": { "type": "object" },
+        "deliveries": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "orderNumber",
+        "quoteId",
+        "quoteNumber",
+        "revision",
+        "canonicalHash",
+        "ownerUid",
+        "projectName",
+        "customer",
+        "status",
+        "superseded",
+        "lines",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Immutable append-only operational audit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "revision": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "actorUid", "actorEmail", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and active tenant preferences."
+    },
+    "/tenants/{tenantId}": {
+      "schema": { "$ref": "#/entities/Tenant" },
+      "description": "Isolated tenant master record and versioned plant configuration."
+    },
+    "/tenants/{tenantId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/TenantMember" },
+      "description": "Tenant-scoped RBAC membership documents."
+    },
+    "/tenants/{tenantId}/stockLots/{lotId}": {
+      "schema": { "$ref": "#/entities/StockLot" },
+      "description": "Finite coil, sheet, and remnant stock lots per tenant."
+    },
+    "/tenants/{tenantId}/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Append-only inventory movements per tenant."
+    },
+    "/tenants/{tenantId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ProfileRecord" },
+      "description": "Editable drafts and frozen revisions of sheet-metal profiles."
+    },
+    "/tenants/{tenantId}/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/QuoteRecord" },
+      "description": "Versioned commercial quote snapshots per tenant."
+    },
+    "/tenants/{tenantId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/SalesOrder" },
+      "description": "Production orders tracking release, cutting, bending, QA, and delivery."
+    },
+    "/tenants/{tenantId}/auditEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditEvent" },
+      "description": "Append-only operational audit trail per tenant."
+    }
+  }
+}

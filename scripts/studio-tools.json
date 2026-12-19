@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "agentName": "Lurgia",
+  "orderedToolNames": [
+    "control_workspace_view",
+    "select_profile_template",
+    "configure_profile_geometry",
+    "configure_sheet_material",
+    "undo_last_change",
+    "redo_last_change",
+    "inspect_current_project",
+    "get_live_quote_summary",
+    "check_catalog_stock",
+    "add_line_to_budget",
+    "create_quote_snapshot",
+    "accept_quote_and_create_order",
+    "control_bandoneon_radio",
+    "inspect_agent_telemetry"
+  ],
+  "tools": [
+    {
+      "name": "control_workspace_view",
+      "description": "Controla la navegación y el viewport de la aplicación: portal (cliente/fabricante), pestaña activa, paso del asistente (1..4), pestaña de vista (2d/3d/flat/nesting), modo de banco CAD (sidebar/bench) o edición de marca.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "portalView": {
+            "type": "string",
+            "enum": ["client", "manufacturer"],
+            "description": "Cambia entre Vista Cliente y Vista Fabricante."
+          },
+          "clientTab": {
+            "type": "string",
+            "enum": ["configure", "budget", "orders"],
+            "description": "Pestaña dentro de Vista Cliente."
+          },
+          "manufacturerTab": {
+            "type": "string",
+            "enum": ["design", "quotes", "plant", "config"],
+            "description": "Pestaña dentro de Vista Fabricante."
+          },
+          "wizardStep": {
+            "type": "integer",
+            "enum": [1, 2, 3, 4],
+            "description": "Paso del asistente: 1 Inicio/Plantillas, 2 Dibujo 2D, 3 Chapa y Largo, 4 Confirmar."
+          },
+          "previewTab": {
+            "type": "string",
+            "enum": ["2d", "3d", "flat", "nesting"],
+            "description": "Vista activa del perfil: 2d, 3d, desarrollo plano (flat) o nesting en bobina."
+          },
+          "cadBenchViewMode": {
+            "type": "string",
+            "enum": ["sidebar", "bench"],
+            "description": "Alterna entre barra vertical izquierda expandible (sidebar) o mesa de dibujo con accesorios (bench)."
+          },
+          "brandEdition": {
+            "type": "string",
+            "enum": ["galpones-del-este", "bmc"],
+            "description": "Cambia la identidad visual activa."
+          }
+        }
+      }
+    },
+    {
+      "name": "select_profile_template",
+      "description": "Carga una plantilla oficial de perfil plegado (Canal U, Ángulo L, Perfil Z, Perfil C, Cenefa, Babeta, Cumbrera, etc.) por ID o nombre aproximado, guardando instantánea de deshacer.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "templateQuery": {
+            "type": "string",
+            "description": "ID exacto (ej. tpl-u-channel, tpl-l-angle, tpl-z-profile, tpl-c-purlin) o nombre buscado (ej. 'Canal U', 'Ángulo L', 'Perfil C')."
+          },
+          "profileName": {
+            "type": "string",
+            "description": "Nombre personalizado opcional para la pieza."
+          },
+          "goToStep": {
+            "type": "integer",
+            "enum": [1, 2, 3, 4],
+            "description": "Paso opcional al cual saltar luego de cargar la plantilla (por defecto paso 2)."
+          }
+        },
+        "required": ["templateQuery"]
+      }
+    },
+    {
+      "name": "configure_profile_geometry",
+      "description": "Modifica el dibujo 2D y parámetros geométricos del perfil actual: nombre, referencia de cota (exterior/tangent/interior), lista ordenada de tramos en mm, pliegues con signo (+ antihorario / - horario) y transformaciones (espejo o invertir). Guarda instantánea Undo.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "profileName": {
+            "type": "string",
+            "description": "Nuevo nombre descriptivo de la pieza."
+          },
+          "measurementMode": {
+            "type": "string",
+            "enum": ["exterior", "tangent", "interior"],
+            "description": "Referencia dimensional: exterior, tangent o interior."
+          },
+          "startHeadingDeg": {
+            "type": "number",
+            "description": "Orientación inicial del primer tramo en grados (ej. 0 horizontal derecha, 90 arriba)."
+          },
+          "segmentsMm": {
+            "type": "array",
+            "items": { "type": "number" },
+            "description": "Longitudes ordenadas de los tramos/alas en milímetros (de 1 a 20 tramos positivos)."
+          },
+          "bends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "turnDeg": { "type": "number", "description": "Giro relativo con signo (+ izquierda / - derecha, distinto de 0)." },
+                "innerRadiusMm": { "type": "number", "description": "Radio interior del pliegue en mm (opcional)." }
+              },
+              "required": ["turnDeg"]
+            },
+            "description": "Lista de pliegues. Debe tener exactamente (segmentsMm.length - 1) elementos."
+          },
+          "transform": {
+            "type": "string",
+            "enum": ["none", "mirror", "invert"],
+            "description": "Operación geométrica sobre la pieza actual: mirror (espejar eje Y) o invert (invertir inicio/fin)."
+          }
+        }
+      }
+    },
+    {
+      "name": "configure_sheet_material",
+      "description": "Configura la chapa metálica, cara vista, orientación de fibra, largo en mm y cantidad de piezas del perfil actual.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "materialQuery": {
+            "type": "string",
+            "description": "ID de SKU exacto o búsqueda por familia/color/espesor (ej. 'galvanizado 1mm', 'prepintado grafito', 'negro 1.6', 'inoxidable')."
+          },
+          "thicknessMm": {
+            "type": "number",
+            "description": "Espesor explícito en mm si se desea ajustar manualmente."
+          },
+          "visibleFace": {
+            "type": "string",
+            "enum": ["A", "B"],
+            "description": "Cara vista exterior/estética del plegado ('A' cara izquierda del trazo, 'B' cara derecha)."
+          },
+          "grainDirection": {
+            "type": "string",
+            "enum": ["lengthwise", "crosswise", "any"],
+            "description": "Sentido de fibra respecto al largo de la pieza."
+          },
+          "lengthMm": {
+            "type": "number",
+            "description": "Largo de corte de cada pieza en milímetros (ej. 2000, 2440, 3000)."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Cantidad total de piezas a fabricar."
+          }
+        }
+      }
+    },
+    {
+      "name": "undo_last_change",
+      "description": "Deshace el último cambio geométrico o de configuración aplicado al perfil actual.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "redo_last_change",
+      "description": "Rehace el último cambio deshecho en el perfil actual.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "inspect_current_project",
+      "description": "Inspecciona el estado autoritativo completo del proyecto actual: perfil en edición, tramos, pliegues, chapa seleccionada, ruta de navegación, piezas ya sumadas al presupuesto, cotizaciones y órdenes activas.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "includeQuotesAndOrders": {
+            "type": "boolean",
+            "description": "Incluir resumen de cotizaciones y pedidos recientes del tenant."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_live_quote_summary",
+      "description": "Ejecuta el motor determinista de geometría, fabricabilidad, nesting en bobina y tarifario para devolver desarrollo exacto (W_flat), peso, aprovechamiento de bobina, cortes, pliegues y precio real. Nunca inventes precios sin invocar esta herramienta.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "useServerEvaluation": {
+            "type": "boolean",
+            "description": "Si es true, valida también vía endpoint /api/v1/quotes/evaluate del servidor."
+          }
+        }
+      }
+    },
+    {
+      "name": "check_catalog_stock",
+      "description": "Consulta el catálogo real de chapas y los lotes de inventario (bobinas, hojas y retazos recuperables) en el tenant activo, verificando disponibilidad en milímetros.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "materialQuery": {
+            "type": "string",
+            "description": "Filtro opcional por SKU, familia o color."
+          }
+        }
+      }
+    },
+    {
+      "name": "add_line_to_budget",
+      "description": "Valida la pieza actual mediante el motor determinista y la agrega como renglón confirmado al presupuesto activo del proyecto.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "goToBudgetStep": {
+            "type": "boolean",
+            "description": "Si es true, muestra la vista de confirmación/presupuesto tras agregar la pieza."
+          }
+        }
+      }
+    },
+    {
+      "name": "create_quote_snapshot",
+      "description": "Genera una cotización oficial versionada en Firestore a partir del presupuesto actual (si el presupuesto está vacío, agrega primero la pieza activa si es fabricable). Opcionalmente acepta la cotización y crea la orden de producción.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "projectName": {
+            "type": "string",
+            "description": "Nombre del proyecto u obra."
+          },
+          "customerName": {
+            "type": "string",
+            "description": "Nombre del cliente o solicitante."
+          },
+          "company": {
+            "type": "string",
+            "description": "Empresa u obra."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Teléfono de contacto."
+          },
+          "deliveryMode": {
+            "type": "string",
+            "enum": ["retiro", "envio"],
+            "description": "Modalidad de entrega: retiro en planta o envío."
+          },
+          "address": {
+            "type": "string",
+            "description": "Dirección si corresponde envío."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notas técnicas o comerciales de entrega."
+          },
+          "autoAcceptOrder": {
+            "type": "boolean",
+            "description": "Si es true y el precio es firme (PASS), acepta automáticamente la cotización creando la Orden de Producción y reservando stock."
+          }
+        }
+      }
+    },
+    {
+      "name": "accept_quote_and_create_order",
+      "description": "Acepta atómicamente una cotización emitida (por ID/número o la más reciente) generando su Orden de Producción en planta y reservando bobina disponible.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "quoteIdOrNumber": {
+            "type": "string",
+            "description": "ID o número de cotización (ej. COT-2026-1234). Si se omite, toma la cotización emitida más reciente."
+          }
+        }
+      }
+    },
+    {
+      "name": "control_bandoneon_radio",
+      "description": "Controla el reproductor Radio Bandoneón Steampunk que reproduce el backing track 'La Jefa del Acero': reproducir, pausar, reiniciar, ajustar volumen, silenciar, cambiar ecualización (hifi o vintage), activar/desactivar bucle (loop) o expandir/minimizar el dispositivo.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["play", "pause", "toggle", "restart", "mute", "unmute", "volume_up", "volume_down", "status"],
+            "description": "Acción de transporte o volumen sobre la Radio Bandoneón."
+          },
+          "volumePct": {
+            "type": "number",
+            "description": "Nivel exacto de volumen de 0 a 100."
+          },
+          "eqMode": {
+            "type": "string",
+            "enum": ["hifi", "vintage"],
+            "description": "Modo de ecualización: 'hifi' (sonido directo de estudio) o 'vintage' (filtro cálido de radio valvular)."
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "Activa o desactiva la repetición continua del backing track."
+          },
+          "expanded": {
+            "type": "boolean",
+            "description": "Si es true, expande la consola del Bandoneón Radio; si es false, la minimiza."
+          }
+        }
+      }
+    },
+    {
+      "name": "inspect_agent_telemetry",
+      "description": "Herramienta exclusiva de diagnóstico DEV en localhost: devuelve las últimas 15 ejecuciones, latencias y errores del ring-buffer de 30 eventos y opcionalmente registra una nota de diagnóstico.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "diagnosticNote": {
+            "type": "string",
+            "description": "Nota opcional para registrar en el log DEV local."
+          }
+        }
+      }
+    }
+  ]
+}

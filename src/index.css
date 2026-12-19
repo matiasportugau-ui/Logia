@@ -1,0 +1,372 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-blueprint-canvas: #EAEEF3;
+  --color-blueprint-surface: #FFFFFF;
+  --color-blueprint-muted: #E3E8EF;
+  --color-blueprint-border: #CBD5E1;
+  --color-blueprint-ink: #0B111A;
+  --color-blueprint-secondary: #334155;
+  --color-blueprint-accent: #1D4ED8;
+  --color-blueprint-accent-hover: #1E40AF;
+  --color-status-pass: #15803D;
+  --color-status-review: #B45309;
+  --color-status-block: #B91C1C;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-blueprint-ink);
+    background-color: var(--color-blueprint-canvas);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Machined obsidian & architectural precision utilities */
+.machined-panel {
+  background: #FFFFFF;
+  border: 1px solid rgba(11, 17, 26, 0.14);
+  box-shadow: 0 12px 32px -12px rgba(11, 17, 26, 0.14), 0 1px 3px rgba(11, 17, 26, 0.06);
+}
+
+.machined-bezel {
+  background: linear-gradient(180deg, #131B26 0%, #0B111A 100%);
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+/* Subtle engineering grid background for 2D CAD SVG canvas */
+.cad-grid-bg {
+  background-color: #fafcff;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Technical rapidograph paper surface resting on concrete workbench */
+.drafting-paper-bg {
+  background-color: #fdfdfb;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.048) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.095) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.095) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+}
+
+/* Spatial continuity arrival into Step 3 (Chapas) after exiting workbench to the right */
+@keyframes step3ArriveRight {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(42px, 0, 0) rotateY(7deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+.step3-arrive-right {
+  animation: step3ArriveRight 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes lampBeamIgnite {
+  0% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.lamp-beam-ignite {
+  animation: lampBeamIgnite 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity;
+}
+
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) rotate(-11deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+.stamp-slam {
+  animation: stampSlam 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.drafting-tool-btn {
+  filter: drop-shadow(0 5px 8px rgba(15, 23, 42, 0.34)) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.24));
+  transition: transform 170ms cubic-bezier(0.16, 1, 0.3, 1), filter 170ms ease, opacity 170ms ease;
+}
+
+.drafting-tool-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.38)) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.26));
+}
+
+.drafting-tool-btn:active:not(:disabled) {
+  transform: translateY(0px) scale(0.99);
+}
+
+@keyframes wizardStepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wizard-step-enter {
+  animation: wizardStepEnter 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ui-press {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.ui-press:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Step 1 Liquid Glass profile selection: 3s+ extensible loader / distraction stage */
+@keyframes templateCardLaunch {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes loaderStageEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes liquidGlassFloatOrbit {
+  0% {
+    transform: perspective(760px) scale(1.04) rotateY(-16deg) rotateX(4deg) translateY(2px);
+  }
+  50% {
+    transform: perspective(760px) scale(1.13) rotateY(16deg) rotateX(6deg) translateY(-4px);
+  }
+  100% {
+    transform: perspective(760px) scale(1.04) rotateY(-16deg) rotateX(4deg) translateY(2px);
+  }
+}
+
+@keyframes liquidProgressSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(270%);
+  }
+}
+
+@keyframes visualizerLaunchZoom {
+  0% {
+    transform: perspective(900px) scale(1);
+  }
+  100% {
+    transform: perspective(900px) scale(1.03);
+  }
+}
+
+.template-card-launch {
+  animation: templateCardLaunch 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.loader-stage-enter {
+  animation: loaderStageEnter 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.template-profile-orbit {
+  animation: liquidGlassFloatOrbit 3200ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.liquid-progress-sweep {
+  animation: liquidProgressSweep 1800ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.template-card-dim {
+  opacity: 0.34;
+  transform: scale(0.97);
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms ease;
+}
+
+.visualizer-launch-zoom {
+  animation: visualizerLaunchZoom 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform;
+}
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== BRAND EDITION: GALPONES DEL ESTE (Deep Navy #0B1F3A + Orange #EA7619) ==================== */
+html[data-brand="galpones-del-este"] {
+  --color-blueprint-canvas: #F5F6F9;
+  --color-blueprint-surface: #FFFFFF;
+  --color-blueprint-muted: #EEF2F6;
+  --color-blueprint-border: #D8E0EA;
+  --color-blueprint-ink: #0B1F3A;
+  --color-blueprint-secondary: #3B4E68;
+  --color-blueprint-accent: #EA7619;
+  --color-blueprint-accent-hover: #CF620C;
+  background-color: #F5F6F9;
+  color: #0B1F3A;
+}
+
+/* Primary accent CTAs & active pills -> Galpones Industrial Orange */
+html[data-brand="galpones-del-este"] .bg-\[\#1D4ED8\] {
+  background-color: #E06E12;
+}
+html[data-brand="galpones-del-este"] .hover\:bg-\[\#1E40AF\]:hover {
+  background-color: #C45B08;
+}
+html[data-brand="galpones-del-este"] .hover\:bg-\[\#1D4ED8\]:hover {
+  background-color: #E06E12;
+}
+
+/* Dark structural anchors -> Galpones Deep Navy */
+html[data-brand="galpones-del-este"] .bg-\[\#0F172A\],
+html[data-brand="galpones-del-este"] .bg-slate-900 {
+  background-color: #0B1F3A;
+}
+html[data-brand="galpones-del-este"] .hover\:bg-slate-800:hover {
+  background-color: #132E52;
+}
+html[data-brand="galpones-del-este"] .text-slate-900 {
+  color: #0B1F3A;
+}
+
+/* Accent text, borders & focus rings -> High-contrast Galpones Orange */
+html[data-brand="galpones-del-este"] .text-\[\#1D4ED8\] {
+  color: #D4630B;
+}
+html[data-brand="galpones-del-este"] .group:hover .group-hover\:text-\[\#1D4ED8\] {
+  color: #D4630B;
+}
+html[data-brand="galpones-del-este"] .border-\[\#1D4ED8\] {
+  border-color: #EA7619;
+}
+html[data-brand="galpones-del-este"] .border-\[\#1D4ED8\]\/70 {
+  border-color: rgba(234, 118, 25, 0.72);
+}
+html[data-brand="galpones-del-este"] .border-\[\#1D4ED8\]\/50,
+html[data-brand="galpones-del-este"] .hover\:border-\[\#1D4ED8\]\/50:hover {
+  border-color: rgba(234, 118, 25, 0.55);
+}
+html[data-brand="galpones-del-este"] .hover\:border-\[\#1D4ED8\]:hover {
+  border-color: #EA7619;
+}
+html[data-brand="galpones-del-este"] .ring-\[\#1D4ED8\]\/60 {
+  --tw-ring-color: rgba(234, 118, 25, 0.55);
+}
+html[data-brand="galpones-del-este"] .ring-\[\#1D4ED8\]\/50 {
+  --tw-ring-color: rgba(234, 118, 25, 0.5);
+}
+
+/* Soft tinted surfaces & gradients -> Warm orange / crisp navy-slate sheen */
+html[data-brand="galpones-del-este"] .bg-blue-50 {
+  background-color: #FFF4E8;
+}
+html[data-brand="galpones-del-este"] .bg-blue-50\/35 {
+  background-color: rgba(255, 244, 232, 0.6);
+}
+html[data-brand="galpones-del-este"] .hover\:bg-blue-50\/70:hover {
+  background-color: rgba(255, 237, 213, 0.85);
+}
+html[data-brand="galpones-del-este"] .from-blue-50\/75,
+html[data-brand="galpones-del-este"] .from-blue-50\/95 {
+  --tw-gradient-from: rgba(255, 245, 235, 0.9);
+}
+html[data-brand="galpones-del-este"] .to-sky-50\/70,
+html[data-brand="galpones-del-este"] .to-sky-100\/85,
+html[data-brand="galpones-del-este"] .to-blue-50\/92 {
+  --tw-gradient-to: rgba(240, 244, 250, 0.92);
+}
+html[data-brand="galpones-del-este"] .via-sky-50\/88 {
+  --tw-gradient-via: rgba(255, 249, 242, 0.92);
+}
+html[data-brand="galpones-del-este"] .hover\:from-sky-50\/40:hover {
+  --tw-gradient-from: rgba(255, 244, 232, 0.55);
+}
+
+/* Liquid Glass loader progress bar in Galpones Navy -> Orange */
+html[data-brand="galpones-del-este"] .liquid-progress-sweep {
+  background-image: linear-gradient(90deg, #0B1F3A 0%, #EA7619 52%, #F59E0B 100%);
+}
+
+/* Signature top bar accent stripe for Galpones del Este */
+.galpones-brand-bar {
+  background: linear-gradient(90deg, #0B1F3A 0%, #0B1F3A 72%, #EA7619 72%, #EA7619 100%);
+}
+
+

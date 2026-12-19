@@ -1,0 +1,6 @@
+{
+  "name": "BMC Plegados",
+  "description": "Plataforma SaaS B2B multiempresa para diseño 2D/3D, desarrollo de chapa, cotización y control de producción de plegados metálicos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
