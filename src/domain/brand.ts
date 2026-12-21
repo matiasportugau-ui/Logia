@@ -41,8 +41,22 @@ export const BRAND_CONFIGS: Record<BrandEdition, BrandConfig> = {
 
 export function loadSavedBrandEdition(): BrandEdition {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get('brand');
+    if (fromQuery === 'bmc' || fromQuery === 'galpones-del-este') return fromQuery;
+  } catch {
+    // Ignore URL parse errors
+  }
+  try {
     const raw = window.localStorage.getItem(BRAND_STORAGE_KEY);
-    if (raw === 'bmc' || raw === 'galpones-del-este') return raw;
+    // Guest landing always boots Galpones unless the user already switched
+    // during this browser session (sessionStorage) or via ?brand=.
+    const sessionPick = window.sessionStorage.getItem(BRAND_STORAGE_KEY);
+    if (sessionPick === 'bmc' || sessionPick === 'galpones-del-este') return sessionPick;
+    if (raw === 'bmc' || raw === 'galpones-del-este') {
+      // Prefer Galpones as the first screen; keep BMC only after explicit switch this session.
+      return 'galpones-del-este';
+    }
   } catch {
     // Ignore storage errors in restricted iframes
   }
@@ -52,6 +66,7 @@ export function loadSavedBrandEdition(): BrandEdition {
 export function saveBrandEdition(edition: BrandEdition): void {
   try {
     window.localStorage.setItem(BRAND_STORAGE_KEY, edition);
+    window.sessionStorage.setItem(BRAND_STORAGE_KEY, edition);
   } catch {
     // Ignore storage errors
   }
