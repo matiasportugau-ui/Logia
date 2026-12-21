@@ -39,20 +39,46 @@ export const BRAND_CONFIGS: Record<BrandEdition, BrandConfig> = {
   },
 };
 
-export function loadSavedBrandEdition(): BrandEdition {
+function isBrandEdition(value: string | null | undefined): value is BrandEdition {
+  return value === 'bmc' || value === 'galpones-del-este';
+}
+
+function readBrandFrom(storage: Storage): BrandEdition | null {
   try {
-    const raw = window.localStorage.getItem(BRAND_STORAGE_KEY);
-    if (raw === 'bmc' || raw === 'galpones-del-este') return raw;
+    const value = storage.getItem(BRAND_STORAGE_KEY);
+    return isBrandEdition(value) ? value : null;
   } catch {
     // Ignore storage errors in restricted iframes
+    return null;
   }
+}
+
+function writeBrandTo(storage: Storage, edition: BrandEdition): void {
+  try {
+    storage.setItem(BRAND_STORAGE_KEY, edition);
+  } catch {
+    // Ignore storage errors independently so the other store can still persist
+  }
+}
+
+export function loadSavedBrandEdition(): BrandEdition {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get('brand');
+    if (isBrandEdition(fromQuery)) return fromQuery;
+  } catch {
+    // Ignore URL parse errors
+  }
+  // Guest landing always boots Galpones unless this tab already switched
+  // (sessionStorage, including a duplicated tab) or via ?brand=.
+  // localStorage is written for compatibility but ignored on guest boot so a
+  // stale BMC value cannot hide the Galpones landing.
+  const sessionPick = readBrandFrom(window.sessionStorage);
+  if (sessionPick) return sessionPick;
   return 'galpones-del-este';
 }
 
 export function saveBrandEdition(edition: BrandEdition): void {
-  try {
-    window.localStorage.setItem(BRAND_STORAGE_KEY, edition);
-  } catch {
-    // Ignore storage errors
-  }
+  writeBrandTo(window.localStorage, edition);
+  writeBrandTo(window.sessionStorage, edition);
 }
